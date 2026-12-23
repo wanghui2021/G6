@@ -3,7 +3,14 @@ import type { CanvasOptions } from '../spec/canvas';
 import type { CanvasLayer, Point } from '../types';
 import { getBBoxSize, getCombinedBBox } from '../utils/bbox';
 import { parsePoint, toPointObject } from '../utils/point';
-import type { Cursor, DisplayObject, EngineCanvasConfig, GraphicsCanvas, IChildNode } from './graphics/engine';
+import type {
+  Cursor,
+  DisplayObject,
+  EngineCanvasConfig,
+  GraphicsCanvas,
+  GraphicsRenderer,
+  IChildNode,
+} from './graphics/engine';
 import {
   CanvasEvent,
   CanvasRenderer,
@@ -80,7 +87,7 @@ export class Canvas {
   private extends: {
     config: CanvasConfig;
     renderer: CanvasOptions['renderer'];
-    renderers: Record<CanvasLayer, CanvasRenderer>;
+    renderers: Record<CanvasLayer, GraphicsRenderer>;
     layers: Record<CanvasLayer, GraphicsCanvas>;
   };
 
