@@ -1,5 +1,5 @@
-import type { AABB } from '@antv/g';
 import type { Anchor, NodeLikeData, Placement, Point, RelativePlacement } from '../types';
+import type { AABB } from '../types/aabb';
 import { parseAnchor } from './anchor';
 import { parsePlacement } from './placement';
 

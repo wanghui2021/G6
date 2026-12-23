@@ -1,8 +1,9 @@
-import type { AABB, DisplayObject, TextStyleProps } from '@antv/g';
+import type { DisplayObject, TextStyleProps } from '@antv/g';
 import { get, isNumber, isString, set } from '@antv/util';
 import { BaseCombo, BaseEdge, BaseNode } from '../elements';
 import type { BaseShape, BaseShapeStyleProps } from '../elements/shapes';
 import type { Combo, Edge, Element, Node, NodePortStyleProps, Placement, Point, TriangleDirection } from '../types';
+import type { AABB } from '../types/aabb';
 import type { NodeLabelStyleProps, Port } from '../types/node';
 import { getBBoxHeight, getBBoxWidth } from './bbox';
 import { isPoint } from './is';

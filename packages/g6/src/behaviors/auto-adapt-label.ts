@@ -1,10 +1,10 @@
-import { AABB } from '@antv/g';
 import { groupBy, isFunction, throttle } from '@antv/util';
 import { GraphEvent } from '../constants';
 import type { RuntimeContext } from '../runtime/types';
 import type { ComboData, EdgeData, NodeData } from '../spec';
 import type { Element, ElementDatum, ID, IEvent, Node, NodeCentralityOptions, Padding } from '../types';
-import { getExpandedBBox } from '../utils/bbox';
+import type { AABB } from '../types/aabb';
+import { getExpandedBBox, isBBoxIntersecting } from '../utils/bbox';
 import { getNodeCentralities } from '../utils/centrality';
 import { arrayDiff } from '../utils/diff';
 import { setVisibility } from '../utils/visibility';
@@ -103,7 +103,7 @@ export class AutoAdaptLabel extends BaseBehavior<AutoAdaptLabelOptions> {
    * @returns whether the bbox is overlapping with the bboxes or outside the viewpointBounds
    */
   private isOverlapping = (bbox: AABB, bboxes: AABB[]) => {
-    return bboxes.some((b) => bbox.intersects(b));
+    return bboxes.some((b) => isBBoxIntersecting(bbox, b));
   };
 
   private occupiedBounds: AABB[] = [];
