@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "device": {
+    "os": {
+      "arch": "x64",
+      "distro": "Ubuntu"
+    },
+    "cpu": {
+      "brand": "",
+      "cores": 1
+    }
+  },
+  "repo": "f48cad6f852e8f8ce660186738b9ee901f4c4a1a",
+  "client": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+  "reports": {
+    "nativeRendererGraph1000": {
+      "time": [
+        {
+          "min": 382,
+          "max": 495.60000000009313,
+          "median": 387.39999999990687,
+          "avg": 387.39999999990687,
+          "variance": 0,
+          "reliable": true,
+          "key": "1000 node graph first render"
+        }
+      ],
+      "status": "passed"
+    },
+    "nativeRendererGraph5000": {
+      "time": [
+        {
+          "min": 1536.5,
+          "max": 2079.6999999999534,
+          "median": 1741.5,
+          "avg": 1741.5,
+          "variance": 0,
+          "reliable": true,
+          "key": "5000 node graph first render"
+        }
+      ],
+      "status": "passed"
+    }
+  }
+}
