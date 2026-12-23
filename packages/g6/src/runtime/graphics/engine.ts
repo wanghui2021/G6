@@ -7,6 +7,7 @@ type LayerName = 'background' | 'main' | 'label' | 'transient';
 
 export type { Cursor, DisplayObject, IChildNode } from '@antv/g';
 export type { EngineCanvasConfig, IRenderer };
+export type GraphicsRenderer = IRenderer;
 export type GraphicsCanvas = EngineCanvas;
 export { CanvasEvent, CanvasRenderer, EngineAABB };
 
@@ -41,12 +42,12 @@ export function createGraphicsRenderers(
 
       return [layer, instance];
     }),
-  ) as Record<LayerName, CanvasRenderer>;
+  ) as Record<LayerName, GraphicsRenderer>;
 }
 
 export function createGraphicsCanvases(
   config: Omit<EngineCanvasConfig, 'renderer' | 'background' | 'cursor'>,
-  renderers: Record<LayerName, CanvasRenderer>,
+  renderers: Record<LayerName, GraphicsRenderer>,
   background: EngineCanvasConfig['background'],
   enableMultiLayer: boolean | undefined,
   layersName: LayerName[],

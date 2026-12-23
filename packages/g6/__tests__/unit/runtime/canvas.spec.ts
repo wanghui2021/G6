@@ -1,4 +1,5 @@
 import { createGraph, createGraphCanvas } from '@@/utils';
+import { Renderer as SVGRenderer } from '@antv/g-svg';
 
 describe('Canvas', () => {
   const svg = createGraphCanvas(null, 500, 500, 'svg');
@@ -8,6 +9,10 @@ describe('Canvas', () => {
 
   it('context', () => {
     expect(svg.context).toBeDefined();
+  });
+
+  it('supports non-canvas renderers', () => {
+    expect(svg.getRenderer('main')).toBeInstanceOf(SVGRenderer);
   });
 
   it('returns engine-compatible bounds', () => {
