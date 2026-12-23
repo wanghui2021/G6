@@ -4,12 +4,54 @@ import { isEqual, isString } from '@antv/util';
 import { CommonEvent } from '../constants';
 import type { PinchCallback } from './pinch';
 import { PinchHandler } from './pinch';
+import { print } from './print';
 
 export interface ShortcutOptions {}
 
 export type ShortcutKey = string[];
 
-type Handler = (event: any) => void;
+type Handler = (event: any) => unknown;
+
+const eventHandlerQueues = new WeakMap<object, Promise<void>>();
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return typeof value === 'object' && value !== null && 'then' in value && typeof value.then === 'function';
+}
+
+function runHandlerInOrder(event: object, handler: Handler) {
+  const previous = eventHandlerQueues.get(event);
+
+  if (!previous) {
+    try {
+      const result = handler(event);
+      if (isPromiseLike(result)) {
+        eventHandlerQueues.set(
+          event,
+          Promise.resolve(result)
+            .then(() => undefined)
+            .catch(reportHandlerError),
+        );
+      }
+    } catch (error) {
+      reportHandlerError(error);
+    }
+    return;
+  }
+
+  // Serialize handlers for one event so overlapping viewport animations do not cancel each other.
+  eventHandlerQueues.set(
+    event,
+    previous
+      .then(async () => {
+        await handler(event);
+      })
+      .catch(reportHandlerError),
+  );
+}
+
+function reportHandlerError(error: unknown) {
+  print.error(error instanceof Error ? error.stack || error.message : String(error));
+}
 
 const MODIFIER_KEYS = new Set(['Control', 'Alt', 'Meta', 'Shift']);
 function isModifierKey(key: string) {
@@ -109,7 +151,7 @@ export class Shortcut {
 
   private trigger(event: KeyboardEvent) {
     this.map.forEach((handler, key) => {
-      if (this.match(key)) handler(event);
+      if (this.match(key)) runHandlerInOrder(event, handler);
     });
   }
 
@@ -120,11 +162,11 @@ export class Shortcut {
    * @param eventType - event name
    * @param event - event
    */
-  private triggerExtendKey(eventType: CommonEvent, event: unknown) {
+  private triggerExtendKey(eventType: CommonEvent, event: object) {
     this.map.forEach((handler, key) => {
       if (key.includes(eventType)) {
         if (this.match(key.filter((k) => k !== eventType))) {
-          handler(event);
+          runHandlerInOrder(event, handler);
         }
       }
     });
