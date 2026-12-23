@@ -7,6 +7,7 @@ import type { Cursor, DisplayObject, EngineCanvasConfig, GraphicsCanvas, IChildN
 import {
   CanvasEvent,
   CanvasRenderer,
+  EngineAABB,
   createGraphicsCanvas,
   createGraphicsCanvases,
   createGraphicsRenderers,
@@ -201,7 +202,7 @@ export class Canvas {
    * @returns <zh/> 边界 <en/> Boundary
    */
   public getBounds(group?: 'elements' | 'plugins') {
-    return getCombinedBBox(
+    const bounds = getCombinedBBox(
       Object.values(this.getLayers())
         .map((canvas) => {
           const g = group
@@ -214,6 +215,9 @@ export class Canvas {
         .filter((el) => el?.childNodes.length > 0)
         .map((el) => el.getBounds()),
     );
+    const graphicsBounds = new EngineAABB();
+    graphicsBounds.setMinMax(bounds.min, bounds.max);
+    return graphicsBounds;
   }
 
   public getContainer() {

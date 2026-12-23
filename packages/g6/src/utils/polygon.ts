@@ -1,7 +1,8 @@
-import type { AABB, TextStyleProps } from '@antv/g';
+import type { TextStyleProps } from '@antv/g';
 import type { PathArray } from '@antv/util';
 import { isEqual } from '@antv/util';
 import type { CardinalPlacement, Point } from '../types';
+import type { AABB } from '../types/aabb';
 import { pathToPoints } from './path';
 import { findNearestLine, findNearestPointOnLine } from './point';
 import { getXYByPlacement } from './position';

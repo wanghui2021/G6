@@ -1,6 +1,6 @@
-import type { AABB } from '@antv/g';
 import { difference, isEqual } from '@antv/util';
 import type { Node, OrthRouterOptions, Point } from '../../types';
+import type { AABB } from '../../types/aabb';
 import {
   getBBoxHeight,
   getBBoxWidth,
@@ -8,6 +8,7 @@ import {
   getNearestBoundaryPoint,
   getNearestBoundarySide,
   getNodeBBox,
+  isBBoxIntersecting,
   isPointBBoxCenter,
   isPointInBBox,
   isPointOnBBoxBoundary,
@@ -69,7 +70,7 @@ export function orth(
     if (fromIdx === 0) {
       if (toIdx === len - 1) {
         // source -> target
-        if (sourceBBox.intersects(targetBBox)) {
+        if (isBBoxIntersecting(sourceBBox, targetBBox)) {
           route = insideNode(from, to, sourceBBox, targetBBox);
         } else if (!isPointBBoxCenter(from, sourceBBox) && !isPointBBoxCenter(to, targetBBox)) {
           const fromWithPadding = getNearestBoundaryPoint(from, sourceBBox);

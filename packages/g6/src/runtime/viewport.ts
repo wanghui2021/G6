@@ -1,4 +1,4 @@
-import { AABB, ICamera } from '@antv/g';
+import { ICamera } from '@antv/g';
 import { clamp, isNumber, pick } from '@antv/util';
 import { AnimationType, GraphEvent } from '../constants';
 import type {
@@ -10,9 +10,18 @@ import type {
   Vector3,
   ViewportAnimationEffectTiming,
 } from '../types';
+import type { AABB } from '../types/aabb';
 import type { Element } from '../types/element';
+import { Bounds } from '../utils/aabb';
 import { getAnimationOptions } from '../utils/animation';
-import { getBBoxSize, getCombinedBBox, getExpandedBBox, isBBoxInside, isPointInBBox } from '../utils/bbox';
+import {
+  getBBoxSize,
+  getCombinedBBox,
+  getExpandedBBox,
+  isBBoxInside,
+  isBBoxIntersecting,
+  isPointInBBox,
+} from '../utils/bbox';
 import { AnimateEvent, ViewportEvent, emit } from '../utils/event';
 import { isPoint } from '../utils/is';
 import { parsePadding } from '../utils/padding';
@@ -285,7 +294,7 @@ export class ViewportController {
     const [x1, y1] = graph.getViewportByCanvas(min);
     const [x2, y2] = graph.getViewportByCanvas(max);
 
-    const bboxInViewport = new AABB();
+    const bboxInViewport = new Bounds();
     bboxInViewport.setMinMax([x1, y1, 0], [x2, y2, 0]);
     return bboxInViewport;
   }
@@ -306,7 +315,7 @@ export class ViewportController {
     const [x1, y1] = graph.getCanvasByViewport([0, 0]);
     const [x2, y2] = graph.getCanvasByViewport(size);
 
-    let viewportBBox = new AABB();
+    let viewportBBox = new Bounds();
     viewportBBox.setMinMax([x1, y1, 0], [x2, y2, 0]);
 
     if (tolerance) {
@@ -316,7 +325,7 @@ export class ViewportController {
     return isPoint(target)
       ? isPointInBBox(target, viewportBBox)
       : !complete
-        ? viewportBBox.intersects(target)
+        ? isBBoxIntersecting(viewportBBox, target)
         : isBBoxInside(target, viewportBBox);
   }
 

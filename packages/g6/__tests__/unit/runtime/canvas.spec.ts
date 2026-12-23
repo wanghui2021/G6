@@ -10,6 +10,12 @@ describe('Canvas', () => {
     expect(svg.context).toBeDefined();
   });
 
+  it('returns engine-compatible bounds', () => {
+    const bounds = svg.getBounds();
+    expect(bounds.getMin()).toEqual([0, 0, 0]);
+    expect(bounds.getMax()).toEqual([0, 0, 0]);
+  });
+
   it('getDevice', async () => {
     // getDevice only exists on webgl
     // webgl canvas cannot init in test env

@@ -1,8 +1,9 @@
-import { AABB, BaseStyleProps, DisplayObject, Line, LineStyleProps } from '@antv/g';
+import { BaseStyleProps, DisplayObject, Line, LineStyleProps } from '@antv/g';
 import { isEqual } from '@antv/util';
 import { NodeEvent } from '../../constants';
 import type { RuntimeContext } from '../../runtime/types';
 import type { ID, IDragEvent, Node } from '../../types';
+import type { AABB } from '../../types/aabb';
 import { isVisible } from '../../utils/element';
 import { divide } from '../../utils/vector';
 import type { BasePluginOptions } from '../base-plugin';

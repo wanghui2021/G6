@@ -1,4 +1,4 @@
-import { AABB, BaseStyleProps, DisplayObject, DisplayObjectConfig, Group } from '@antv/g';
+import { BaseStyleProps, DisplayObject, DisplayObjectConfig, Group } from '@antv/g';
 import { isFunction } from '@antv/util';
 import type {
   CollapsedMarkerStyleProps,
@@ -11,6 +11,8 @@ import type {
   STDSize,
   Size,
 } from '../../types';
+import type { AABB } from '../../types/aabb';
+import { Bounds } from '../../utils/aabb';
 import { getBBoxHeight, getBBoxWidth, getCombinedBBox, getExpandedBBox } from '../../utils/bbox';
 import { idOf } from '../../utils/id';
 import { parsePadding } from '../../utils/padding';
@@ -30,7 +32,8 @@ import { connectImage, dispatchPositionChange } from '../shapes/image';
  * <en/> Common style props for combo
  */
 export interface BaseComboStyleProps
-  extends BaseNodeStyleProps,
+  extends
+    BaseNodeStyleProps,
     Prefix<'collapsed', BaseStyleProps>,
     Prefix<'collapsedMarker', CollapsedMarkerStyleProps> {
   /**
@@ -138,7 +141,7 @@ export abstract class BaseCombo<S extends BaseComboStyleProps = BaseComboStylePr
     const { childrenNode = [], padding } = attributes;
     const children = childrenNode.map((id) => this.context!.element!.getElement(id)).filter(Boolean);
     if (children.length === 0) {
-      const bbox = new AABB();
+      const bbox = new Bounds();
       const { x = 0, y = 0, size } = attributes;
       const [width, height] = parseSize(size);
       bbox.setMinMax([x - width / 2, y - height / 2, 0], [x + width / 2, y + height / 2, 0]);

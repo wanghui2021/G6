@@ -1,6 +1,6 @@
-import type { AABB } from '@antv/g';
 import { isEqual } from '@antv/util';
 import type { Point, PointObject } from '../types';
+import type { AABB } from '../types/aabb';
 import { getBBoxHeight, getBBoxWidth } from './bbox';
 import type { LineSegment } from './line';
 import { getLinesIntersection, isLinesParallel } from './line';

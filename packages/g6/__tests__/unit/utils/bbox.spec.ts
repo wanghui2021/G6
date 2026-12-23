@@ -1,3 +1,4 @@
+import { Bounds } from '@/src/utils/aabb';
 import {
   getBBoxHeight,
   getBBoxSize,
@@ -11,15 +12,21 @@ import {
   getPointBBox,
   getTriangleCenter,
   isBBoxInside,
+  isBBoxIntersecting,
   isPointInBBox,
   isPointOnBBoxBoundary,
   isPointOutsideBBox,
 } from '@/src/utils/bbox';
-import { AABB } from '@antv/g';
 
 describe('bbox', () => {
-  const bbox = new AABB();
+  const bbox = new Bounds();
   bbox.setMinMax([0, 0, 0], [1, 1, 1]);
+
+  it('updates the center with the bounds', () => {
+    const bounds = new Bounds();
+    bounds.setMinMax([2, 4, 0], [6, 10, 0]);
+    expect(bounds.center).toEqual([4, 7, 0]);
+  });
 
   it('getBBoxWidth', () => {
     expect(getBBoxWidth(bbox)).toBe(1);
@@ -34,44 +41,57 @@ describe('bbox', () => {
   });
 
   it('getNodeBBox', () => {
-    const bbox = new AABB();
+    const bbox = new Bounds();
     bbox.setMinMax([10, 10, 0], [10, 10, 0]);
     expect(getNodeBBox([10, 10, 0])).toEqual(bbox);
   });
 
   it('getPointBBox', () => {
-    const pointBBox = new AABB();
+    const pointBBox = new Bounds();
     pointBBox.setMinMax([10, 10, 0], [10, 10, 0]);
     expect(getPointBBox([10, 10, 0])).toEqual(pointBBox);
   });
 
   it('getExpandedBBox', () => {
-    const expandedBBox = new AABB();
+    const expandedBBox = new Bounds();
     expandedBBox.setMinMax([-10, -10, 0], [11, 11, 1]);
     expect(getExpandedBBox(bbox, 10)).toEqual(expandedBBox);
     expect(getExpandedBBox(bbox, [10, 10, 10, 10])).toEqual(expandedBBox);
   });
 
   it('getCombinedBBox', () => {
-    const bbox1 = new AABB();
+    const bbox1 = new Bounds();
     bbox1.setMinMax([0, 0, 0], [1, 1, 1]);
-    const bbox2 = new AABB();
+    const bbox2 = new Bounds();
     bbox2.setMinMax([2, 2, 2], [3, 3, 3]);
-    const bbox3 = new AABB();
+    const bbox3 = new Bounds();
     bbox3.setMinMax([0, 0, 0], [3, 3, 3]);
     expect(getCombinedBBox([bbox1, bbox2])).toEqual(bbox3);
-    expect(getCombinedBBox([])).toEqual(new AABB());
+    expect(getCombinedBBox([])).toEqual(new Bounds());
   });
 
   it('isBBoxInside', () => {
-    const bbox1 = new AABB();
+    const bbox1 = new Bounds();
     bbox1.setMinMax([0, 0, 0], [1, 1, 1]);
-    const bbox2 = new AABB();
+    const bbox2 = new Bounds();
     bbox2.setMinMax([0.5, 0.5, 0], [1.5, 1.5, 1]);
-    const bbox3 = new AABB();
+    const bbox3 = new Bounds();
     bbox3.setMinMax([0, 0, 0], [2, 2, 2]);
     expect(isBBoxInside(bbox1, bbox2)).toBe(false);
     expect(isBBoxInside(bbox1, bbox3)).toBe(true);
+  });
+
+  it('isBBoxIntersecting', () => {
+    const overlapping = new Bounds();
+    overlapping.setMinMax([1, 1, 0], [2, 2, 1]);
+    const touching = new Bounds();
+    touching.setMinMax([1, 0, 0], [2, 1, 1]);
+    const separated = new Bounds();
+    separated.setMinMax([2, 2, 0], [3, 3, 1]);
+
+    expect(isBBoxIntersecting(bbox, overlapping)).toBe(true);
+    expect(isBBoxIntersecting(bbox, touching)).toBe(true);
+    expect(isBBoxIntersecting(bbox, separated)).toBe(false);
   });
 
   it('isPointInBBox', () => {

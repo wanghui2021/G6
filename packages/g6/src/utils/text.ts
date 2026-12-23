@@ -1,5 +1,5 @@
-import { AABB } from '@antv/g';
 import type { Point } from '../types';
+import type { AABB } from '../types/aabb';
 import { distance } from './vector';
 
 /**

@@ -1,5 +1,5 @@
 import type { CanvasConfig as EngineCanvasConfig, IRenderer } from '@antv/g';
-import { CanvasEvent, Canvas as EngineCanvas } from '@antv/g';
+import { CanvasEvent, AABB as EngineAABB, Canvas as EngineCanvas } from '@antv/g';
 import { Renderer as CanvasRenderer } from '@antv/g-canvas';
 import { Plugin as DragNDropPlugin } from '@antv/g-plugin-dragndrop';
 
@@ -8,7 +8,7 @@ type LayerName = 'background' | 'main' | 'label' | 'transient';
 export type { Cursor, DisplayObject, IChildNode } from '@antv/g';
 export type { EngineCanvasConfig, IRenderer };
 export type GraphicsCanvas = EngineCanvas;
-export { CanvasEvent, CanvasRenderer };
+export { CanvasEvent, CanvasRenderer, EngineAABB };
 
 export function createGraphicsCanvas(config: EngineCanvasConfig): GraphicsCanvas {
   return new EngineCanvas(config);

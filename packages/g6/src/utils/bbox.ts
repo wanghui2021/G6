@@ -1,6 +1,7 @@
-import { AABB } from '@antv/g';
 import { clone } from '@antv/util';
 import type { Node, Padding, Point, TriangleDirection } from '../types';
+import type { AABB } from '../types/aabb';
+import { Bounds } from './aabb';
 import { isPoint } from './is';
 import { isBetween } from './math';
 import { parsePadding } from './padding';
@@ -58,7 +59,7 @@ export function getNodeBBox(node: Point | Node, padding?: Padding): AABB {
  */
 export function getPointBBox(point: Point): AABB {
   const [x, y, z = 0] = point;
-  const bbox = new AABB();
+  const bbox = new Bounds();
   bbox.setMinMax([x, y, z], [x, y, z]);
   return bbox;
 }
@@ -75,7 +76,7 @@ export function getExpandedBBox(bbox: AABB, padding: Padding): AABB {
   const [top, right, bottom, left] = parsePadding(padding);
   const [minX, minY, minZ] = bbox.min;
   const [maxX, maxY, maxZ] = bbox.max;
-  const eBbox = new AABB();
+  const eBbox = new Bounds();
   eBbox.setMinMax([minX - left, minY - top, minZ], [maxX + right, maxY + bottom, maxZ]);
   return eBbox;
 }
@@ -88,10 +89,10 @@ export function getExpandedBBox(bbox: AABB, padding: Padding): AABB {
  * @returns <zh/> 整体包围盒 | <en/> Overall bounding box
  */
 export function getCombinedBBox(bboxes: AABB[]): AABB {
-  if (bboxes.length === 0) return new AABB();
+  if (bboxes.length === 0) return new Bounds();
   if (bboxes.length === 1) return bboxes[0];
 
-  const bbox = new AABB();
+  const bbox = new Bounds();
   bbox.setMinMax(bboxes[0].min, bboxes[0].max);
 
   for (let i = 1; i < bboxes.length; i++) {
@@ -120,6 +121,17 @@ export function isBBoxInside(bbox1: AABB, bbox2: AABB): boolean {
   const [maxX2, maxY2] = bbox2.max;
 
   return minX1 >= minX2 && maxX1 <= maxX2 && minY1 >= minY2 && maxY1 <= maxY2;
+}
+
+export function isBBoxIntersecting(bbox1: AABB, bbox2: AABB): boolean {
+  return (
+    bbox1.min[0] <= bbox2.max[0] &&
+    bbox1.max[0] >= bbox2.min[0] &&
+    bbox1.min[1] <= bbox2.max[1] &&
+    bbox1.max[1] >= bbox2.min[1] &&
+    bbox1.min[2] <= bbox2.max[2] &&
+    bbox1.max[2] >= bbox2.min[2]
+  );
 }
 
 /**

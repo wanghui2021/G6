@@ -1,4 +1,4 @@
-import type { AABB, DisplayObject, TransformArray } from '@antv/g';
+import type { DisplayObject, TransformArray } from '@antv/g';
 import type { PathArray } from '@antv/util';
 import { isEqual, isNumber } from '@antv/util';
 import type { EdgeData } from '../spec';
@@ -15,6 +15,7 @@ import type {
   Size,
   Vector2,
 } from '../types';
+import type { AABB } from '../types/aabb';
 import { getBBoxHeight, getBBoxSize, getBBoxWidth, getNearestBoundarySide, getNodeBBox } from './bbox';
 import { isCollapsed } from './collapsibility';
 import { getAllPorts, getNodeConnectionPoint, getPortConnectionPoint, getPortPosition } from './element';
