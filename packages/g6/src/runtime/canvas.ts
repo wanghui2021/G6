@@ -1,15 +1,21 @@
-import type { Cursor, DisplayObject, CanvasConfig as GCanvasConfig, IChildNode } from '@antv/g';
-import { CanvasEvent, Canvas as GCanvas } from '@antv/g';
-import { Renderer as CanvasRenderer } from '@antv/g-canvas';
-import { Plugin as DragNDropPlugin } from '@antv/g-plugin-dragndrop';
 import { createDOM } from '@antv/util';
 import type { CanvasOptions } from '../spec/canvas';
 import type { CanvasLayer, Point } from '../types';
 import { getBBoxSize, getCombinedBBox } from '../utils/bbox';
 import { parsePoint, toPointObject } from '../utils/point';
+import type { Cursor, DisplayObject, EngineCanvasConfig, GraphicsCanvas, IChildNode } from './graphics/engine';
+import {
+  CanvasEvent,
+  CanvasRenderer,
+  createGraphicsCanvas,
+  createGraphicsCanvases,
+  createGraphicsRenderers,
+} from './graphics/engine';
 
-export interface CanvasConfig
-  extends Pick<GCanvasConfig, 'container' | 'devicePixelRatio' | 'width' | 'height' | 'cursor' | 'background'> {
+export interface CanvasConfig extends Pick<
+  EngineCanvasConfig,
+  'container' | 'devicePixelRatio' | 'width' | 'height' | 'cursor' | 'background'
+> {
   /**
    * <zh/> 渲染器
    *
@@ -65,7 +71,7 @@ const MULTI_LAYER_NAME: CanvasLayer[] = ['background', 'main', 'label', 'transie
  * @param layers - <zh/> 画布图层 | <en/> Canvas layer
  * @returns <zh/> 主画布图层 | <en/> Main canvas layer
  */
-function getMainLayerOf(layers: Record<CanvasLayer, GCanvas>) {
+function getMainLayerOf(layers: Record<CanvasLayer, GraphicsCanvas>) {
   return layers.main;
 }
 
@@ -74,7 +80,7 @@ export class Canvas {
     config: CanvasConfig;
     renderer: CanvasOptions['renderer'];
     renderers: Record<CanvasLayer, CanvasRenderer>;
-    layers: Record<CanvasLayer, GCanvas>;
+    layers: Record<CanvasLayer, GraphicsCanvas>;
   };
 
   private config: CanvasConfig = {
@@ -85,7 +91,7 @@ export class Canvas {
     return this.config;
   }
 
-  public getLayer(layer: CanvasLayer = 'main') {
+  public getLayer(layer: CanvasLayer = 'main'): GraphicsCanvas {
     return this.extends.layers[layer] || getMainLayerOf(this.getLayers());
   }
 
@@ -147,19 +153,8 @@ export class Canvas {
 
     const { renderer, background, cursor, enableMultiLayer, ...restConfig } = this.config;
     const layersName = enableMultiLayer ? MULTI_LAYER_NAME : SINGLE_LAYER_NAME;
-    const renderers = createRenderers(renderer, layersName);
-    const layers = Object.fromEntries(
-      layersName.map((layer) => {
-        const canvas = new GCanvas({
-          ...restConfig,
-          supportsMutipleCanvasesInOneContainer: enableMultiLayer,
-          renderer: renderers[layer],
-          background: enableMultiLayer ? (layer === 'background' ? background : undefined) : background,
-        });
-
-        return [layer, canvas];
-      }),
-    ) as Record<CanvasLayer, GCanvas>;
+    const renderers = createGraphicsRenderers(renderer, layersName);
+    const layers = createGraphicsCanvases(restConfig, renderers, background, enableMultiLayer, layersName);
 
     configCanvasDom(layers);
 
@@ -237,7 +232,10 @@ export class Canvas {
 
   public setRenderer(renderer: CanvasOptions['renderer']) {
     if (renderer === this.extends.renderer) return;
-    const renderers = createRenderers(renderer, this.config.enableMultiLayer ? MULTI_LAYER_NAME : SINGLE_LAYER_NAME);
+    const renderers = createGraphicsRenderers(
+      renderer,
+      this.config.enableMultiLayer ? MULTI_LAYER_NAME : SINGLE_LAYER_NAME,
+    );
     this.extends.renderers = renderers;
     Object.entries(renderers).forEach(([layer, instance]) => this.getLayer(layer as CanvasLayer).setRenderer(instance));
     configCanvasDom(this.getLayers());
@@ -285,7 +283,7 @@ export class Canvas {
 
     const container: HTMLElement = createDOM('<div id="virtual-image"></div>');
 
-    const offscreenCanvas = new GCanvas({
+    const offscreenCanvas = createGraphicsCanvas({
       width,
       height,
       renderer: new CanvasRenderer(),
@@ -355,40 +353,13 @@ export class Canvas {
  * @param layersName - <zh/> 图层名称 <en/> Layer name
  * @returns <zh/> 渲染器 <en/> Renderer
  */
-function createRenderers(renderer: CanvasConfig['renderer'], layersName: CanvasLayer[]) {
-  return Object.fromEntries(
-    layersName.map((layer) => {
-      const instance = renderer?.(layer) || new CanvasRenderer();
-
-      if (instance instanceof CanvasRenderer) {
-        instance.setConfig({ enableDirtyRectangleRendering: false });
-      }
-
-      if (layer === 'main') {
-        instance.registerPlugin(
-          new DragNDropPlugin({
-            isDocumentDraggable: true,
-            isDocumentDroppable: true,
-            dragstartDistanceThreshold: 10,
-            dragstartTimeThreshold: 100,
-          }),
-        );
-      } else {
-        instance.unregisterPlugin(instance.getPlugin('dom-interaction'));
-      }
-
-      return [layer, instance];
-    }),
-  ) as Record<CanvasLayer, CanvasRenderer>;
-}
-
 /**
  * <zh/> 配置画布 DOM
  *
  * <en/> Configure canvas DOM
  * @param layers - <zh/> 画布 <en/> Canvas
  */
-function configCanvasDom(layers: Record<CanvasLayer, GCanvas>) {
+function configCanvasDom(layers: Record<CanvasLayer, GraphicsCanvas>) {
   Object.entries(layers).forEach(([layer, canvas]) => {
     const domElement = canvas.getContextService().getDomElement() as unknown as HTMLElement;
 
