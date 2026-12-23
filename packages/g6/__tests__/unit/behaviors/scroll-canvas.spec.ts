@@ -103,6 +103,58 @@ describe('behavior scroll canvas', () => {
     expect(graph.getPosition()).toBeCloseTo([x + 10, y]);
   });
 
+  it('runs scroll and zoom shortcuts in order when they share a key', async () => {
+    let scrollFinished: () => void = () => {};
+    let zoomPosition = graph.getPosition();
+    const scrollComplete = new Promise<void>((resolve) => {
+      scrollFinished = resolve;
+    });
+
+    graph.setOptions({ animation: true });
+    graph.setBehaviors([
+      {
+        type: 'zoom-canvas',
+        trigger: {
+          zoomIn: ['Control', '+'],
+          zoomOut: [],
+          reset: [],
+        },
+        animation: { duration: 50 },
+        onFinish: () => {
+          zoomPosition = graph.getPosition();
+        },
+      },
+      {
+        type: 'scroll-canvas',
+        trigger: {
+          up: ['Control', '+'],
+          down: [],
+          left: [],
+          right: [],
+        },
+        onFinish: scrollFinished,
+      },
+    ]);
+
+    const initialZoom = graph.getZoom();
+    const initialPosition = graph.getPosition();
+    try {
+      graph.emit(CommonEvent.KEY_DOWN, { key: 'Control' });
+      graph.emit(CommonEvent.KEY_DOWN, { key: '+' });
+      await scrollComplete;
+
+      expect(graph.getZoom()).toBeCloseTo(initialZoom * 1.1);
+      expect(graph.getPosition()).toBeCloseTo([zoomPosition[0], zoomPosition[1] - 10 / graph.getZoom()]);
+    } finally {
+      graph.emit(CommonEvent.KEY_UP, { key: 'Control' });
+      graph.emit(CommonEvent.KEY_UP, { key: '+' });
+      graph.setBehaviors([{ type: 'scroll-canvas' }]);
+      await graph.zoomTo(initialZoom, false);
+      await graph.translateTo(initialPosition, false);
+      graph.setOptions({ animation: false });
+    }
+  });
+
   it('range', () => {
     graph.setBehaviors((behavior) => [...behavior, { ...shortcutScrollCanvasOptions, range: 0.5 }]);
 
